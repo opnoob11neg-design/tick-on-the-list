@@ -21,12 +21,13 @@
     -webkit-font-smoothing: antialiased;
   }
   #app { max-width: 720px; margin: 0 auto; padding: 56px 16px 96px; min-height: 100%; }
-  #lang {
-    position: fixed; top: 12px; right: 12px; z-index: 5;
+  .topbtn {
+    position: fixed; top: 12px; z-index: 5;
     background: transparent; color: var(--muted); border: 1px solid var(--line);
     padding: 4px 10px; font: inherit; font-size: 14px; cursor: pointer; border-radius: 3px;
   }
-  #lang:hover { color: var(--fg); border-color: var(--muted); }
+  .topbtn:hover { color: var(--fg); border-color: var(--muted); }
+  #lang { right: 12px; }
   #mute { right: 64px; }
   h1 { font-size: clamp(28px, 7vw, 44px); font-weight: 600; letter-spacing: .04em; margin: 0 0 8px; }
   .sub { color: var(--muted); margin: 0 0 32px; }
@@ -35,7 +36,8 @@
   .para.big { font-size: 22px; }
   .src { color: var(--muted); font-size: 13px; font-family: system-ui, sans-serif; margin: 6px 0 24px; opacity: 0; transition: opacity .9s; }
   .src.show { opacity: 1; }
-  .scene-no { color: var(--accent); font-family: system-ui, sans-serif; font-size: 13px; letter-spacing: .2em; margin-bottom: 18px; }
+  .place { color: var(--accent); font-family: system-ui, sans-serif; font-size: 14px; letter-spacing: .06em; line-height: 1.6; margin-bottom: 18px; }
+  .place .gl { border-bottom-color: var(--accent); }
   .choices { display: flex; flex-direction: column; gap: 10px; margin: 28px 0 8px; opacity: 0; transition: opacity .6s; }
   .choices.show { opacity: 1; }
   button.opt, button.next {
@@ -46,9 +48,25 @@
   button.opt:hover, button.next:hover { border-color: var(--fg); background: #141413; }
   button.opt:disabled { cursor: default; opacity: .35; }
   button.opt.picked { opacity: 1; border-color: var(--accent); }
-  button.next { margin-top: 24px; text-align: center; }
+  button.next { margin-top: 24px; text-align: center; width: 100%; }
   .result { color: #cfc9be; font-style: italic; margin: 18px 0 0; opacity: 0; transition: opacity .9s; font-size: 18px; }
   .result.show { opacity: 1; }
+  .gl { border-bottom: 1px dashed var(--muted); cursor: pointer; }
+  .gl:hover, .gl.open { border-bottom-color: var(--fg); }
+  .gdef {
+    font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.6; color: #cfc9be;
+    background: #141413; border-left: 2px solid var(--accent); padding: 8px 12px; margin: -6px 0 18px;
+  }
+  .card {
+    border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 14px 16px 6px; margin: 24px 0 0;
+    font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.65; opacity: 0; transition: opacity .9s;
+  }
+  .card.show { opacity: 1; }
+  .card .h { color: var(--accent); letter-spacing: .2em; font-size: 12px; margin-bottom: 8px; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin-bottom: 10px; }
+  .lv { display: inline-block; font-size: 11px; border: 1px solid var(--muted); color: var(--muted); padding: 0 6px; border-radius: 2px; margin-left: 4px; white-space: nowrap; }
+  .lv.l3 { border-color: #a5793a; color: #d0a45c; }
   .slot {
     position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--slot);
     border: 1px dashed #3a3936; margin: 0 0 28px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -58,6 +76,12 @@
   .slot.filled { border: none; }
   .cap { color: var(--muted); font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.5; margin: 0 0 28px; }
   .slot .tag { color: var(--accent); letter-spacing: .15em; display: block; margin-bottom: 4px; }
+  .map { width: 100%; margin: 0 0 8px; }
+  .map svg { width: 100%; height: auto; display: block; }
+  .route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 3.2s ease-in-out; }
+  .route.go { stroke-dashoffset: 0; }
+  .dist { opacity: 0; transition: opacity 1s 3s; }
+  .dist.go { opacity: 1; }
   form.q { display: flex; flex-direction: column; gap: 26px; margin-top: 12px; }
   .q label.qt { display: block; margin-bottom: 10px; font-size: 17px; }
   .scale { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -68,16 +92,31 @@
   }
   .scale input:checked + span { border-color: var(--accent); color: #fff; background: #241311; }
   .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-family: system-ui, sans-serif; margin-top: 4px; max-width: 290px; }
-  textarea {
-    width: 100%; min-height: 96px; background: #111; color: var(--fg); border: 1px solid var(--line);
+  textarea, input.search {
+    width: 100%; background: #111; color: var(--fg); border: 1px solid var(--line);
     font: inherit; font-size: 16px; padding: 10px; border-radius: 3px;
   }
+  textarea { min-height: 96px; }
   .err { color: #e07a6f; font-family: system-ui, sans-serif; font-size: 14px; min-height: 1em; }
   .refs { font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted); line-height: 1.6; }
   .refs li { margin-bottom: 6px; }
   .flash { animation: flash 1.2s ease; }
   @keyframes flash { 0% { background: #3a0f0b; } 100% { background: var(--bg); } }
   .count { font-size: clamp(56px, 18vw, 120px); color: var(--accent); line-height: 1; margin: 12px 0 6px; font-family: system-ui, sans-serif; }
+  .brands { font-family: system-ui, sans-serif; margin-top: 24px; }
+  .brands .intro { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0 0 14px; }
+  .brand { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; line-height: 1.55; }
+  .brand .n { font-size: 16px; color: var(--fg); }
+  .brand .f { color: #cfc9be; }
+  .brand .r { color: var(--muted); font-size: 13px; }
+  .brands .none { color: var(--muted); font-size: 14px; padding: 10px 0; }
+  .how { font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.65; color: #cfc9be; margin-top: 20px; padding-left: 20px; }
+  .how li { margin-bottom: 6px; }
+  details { font-family: system-ui, sans-serif; font-size: 14px; margin: 8px 0 24px; }
+  summary { cursor: pointer; color: var(--fg); padding: 8px 0; }
+  .cmp { border-top: 1px solid var(--line); padding: 8px 0; color: #cfc9be; line-height: 1.55; }
+  .cmp .s { color: var(--fg); }
+  .cmp .m { color: var(--muted); font-size: 13px; }
   @media (max-width: 480px) {
     .para { font-size: 17px; }
     .para.big { font-size: 20px; }
@@ -85,15 +124,15 @@
 </style>
 </head>
 <body>
-<button id="lang" type="button">EN</button>
-<button id="mute" type="button" class="" style="position:fixed;top:12px;right:64px;z-index:5;background:transparent;color:var(--muted);border:1px solid var(--line);padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;border-radius:3px">♪</button>
+<button id="lang" class="topbtn" type="button">EN</button>
+<button id="mute" class="topbtn" type="button">♪</button>
 <main id="app"></main>
 
 <script>
-/* ===== 設定：Google 表單接上後填這裡 =====
-   formAction：表單的 formResponse 網址
-   entries：每個欄位的 entry.xxxxx
-   留空時是測試模式，回答只存在這台瀏覽器。 */
+/* 版本：送進表單 lang 欄位時會變成 zh-v2 / en-v2 */
+const VERSION = "v2";
+
+/* ===== 設定：Google 表單 ===== */
 const CONFIG = {
   formAction: "https://docs.google.com/forms/d/e/1FAIpQLSdZP-JVEcbvUu08sYUnYBFclrswV_UnLMHLTqSPw8PW-eIhrg/formResponse",
   entries: {
@@ -108,27 +147,52 @@ const CONFIG = {
   }
 };
 
-/* ===== 素材位：組長把檔案路徑或網址填進 src，type 填 img 或 video ===== */
-/* 候選素材、授權和其他選項見 03_素材清單.md；cap 是放圖後顯示在下方的中英圖說（換圖要一起換） */
+/* ===== 素材（候選與授權見 03_素材清單.md） ===== */
 const MEDIA = {
-  village: { src: "media/village_karakax_list.png", type: "img", hint: "推薦：Commons〈Karakax List VOA 2020-02-19.png〉",
+  village: { src: "media/village_karakax_list.png", type: "img",
     cap: { zh: "2020 年外流的新疆墨玉縣（Karakax）政府內部名單第一頁。照片：美國之音（公有領域）", en: "First page of the leaked Karakax County government list. Photo: Voice of America, 2020 (public domain)" } },
-  school:  { src: "media/school_karakax_cns_480p.webm", type: "video", hint: "推薦：Commons〈新疆教培中心学员的“小目标”…webm〉（中國新聞網，CC BY 4.0）",
+  school:  { src: "media/school_karakax_cns_480p.webm", type: "video",
     cap: { zh: "中國官媒 2019 年拍攝的墨玉縣「職業技能教育培訓中心」。影片：中國新聞網（CC BY 4.0）", en: "A \"vocational skills education and training centre\" in Karakax, filmed by Chinese state media in 2019. Video: China News Service (CC BY 4.0)" } },
-  train:   { src: "media/train_hotan_station.jpg", type: "img", hint: "推薦：Commons〈Hotan Railway Station (Xinjiang).jpg〉",
+  train:   { src: "media/train_hotan_station.jpg", type: "img",
     cap: { zh: "和田火車站，2019 年（示意）。照片：Prcshaw（CC BY-SA 4.0）", en: "Hotan railway station, 2019 (illustrative). Photo: Prcshaw (CC BY-SA 4.0)" } },
-  factory: { src: "media/factory_aspi_fig1.jpg", type: "img", hint: "已放 ASPI p.8 圖 1；《華盛頓郵報》原照抓不到（網站擋自動連線），要換請自己存檔",
+  factory: { src: "media/factory_aspi_fig1.jpg", type: "img",
     cap: { zh: "2019 年 10 月，青島泰光製鞋的維吾爾工人揮舞國旗。來源：中國民族宗教網，引自 ASPI p.8", en: "Uyghur workers at Qingdao Taekwang Shoes waving Chinese flags, October 2019. Source: China Ethnic Religion Net, via ASPI p.8" } },
-  night:   { src: "media/night_aspi_fig3.jpg", type: "img", hint: "推薦：ASPI 修正版 p.9 圖 3（石榴籽夜校開班）",
+  night:   { src: "media/night_aspi_fig3.jpg", type: "img",
     cap: { zh: "2019 年 6 月，泰光廠內少數民族「石榴籽」夜校開班儀式。來源：萊西統一戰線，引自 ASPI p.9", en: "Opening of the \"Pomegranate Seed\" night school at Taekwang, June 2019. Source: Laixi United Front, via ASPI p.9" } },
-  dorm:    { src: "media/dorm_aspi_fig4.jpg", type: "img", hint: "推薦：ASPI 修正版 p.10 圖 4（青年之家）",
+  dorm:    { src: "media/dorm_aspi_fig4.jpg", type: "img",
     cap: { zh: "泰光廠內給少數民族工人的「青年之家」學習室。來源：掌上萊西，引自 ASPI p.10", en: "The \"Home of the Youth\" study room for ethnic minority workers at Taekwang. Source: In the Palm of Laixi, via ASPI p.10" } },
-  letter:  { src: "media/letter_pen_notebook.jpg", type: "img", hint: "已放 Commons〈Pen 6.jpg〉",
-    cap: { zh: "示意照片，不是那封信。2018 年 1 月，和田媒體刊出泰光 130 名維吾爾工人以中文寫的感謝信（ASPI p.11）。照片：Jegan12345（CC BY-SA 4.0）", en: "Illustrative photo, not the actual letter. In January 2018 Hotan media published a letter of thanks in Mandarin from 130 Uyghur workers at Taekwang (ASPI p.11). Photo: Jegan12345 (CC BY-SA 4.0)" } },
-  box:     { src: "media/box_quanzhou_assembly.jpg", type: "img", hint: "推薦：Commons〈Lasting and assembly hall of a shoe factory, Quanzhou.jpg〉",
+  letter:  { src: "media/letter_pen_notebook.jpg", type: "img",
+    cap: { zh: "示意照片，不是那封信。照片：Jegan12345（CC BY-SA 4.0）", en: "Illustrative photo, not the actual letter. Photo: Jegan12345 (CC BY-SA 4.0)" } },
+  box:     { src: "media/box_quanzhou_assembly.jpg", type: "img",
     cap: { zh: "福建泉州一間鞋廠的成型組裝區（示意，不是泰光）。照片：DOING SHOES（CC BY 4.0）", en: "Lasting and assembly hall of a footwear factory in Quanzhou, Fujian (illustrative; not Taekwang). Photo: DOING SHOES (CC BY 4.0)" } },
-  shoes:   { src: "media/shoes_white_sneakers.jpg", type: "img", hint: "已放 Commons〈White sneakers on asphalt (Unsplash).jpg〉",
+  shoes:   { src: "media/shoes_white_sneakers.jpg", type: "img",
     cap: { zh: "照片：Nadine Shaabana（CC0）", en: "Photo: Nadine Shaabana (CC0)" } }
+};
+
+/* ===== 註解：文字裡寫〔詞〕就會變成可點的詞 ===== */
+const GLOSS = {
+  zh: {
+    "新疆": "新疆是中國最西邊的自治區，面積約台灣的 46 倍。維吾爾族是當地人口最多的民族，說突厥語系的維吾爾語，多數信仰伊斯蘭教。2017 年起，超過一百萬名維吾爾人和其他突厥裔穆斯林被關進「再教育營」。（ASPI p.4）",
+    "和田": "新疆南部的一個地區，在塔克拉瑪干沙漠南緣。中國政府稱這裡「落後」、「受宗教極端主義影響」。（ASPI p.8）",
+    "富余劳动力": "官方文件對這些工人的稱呼，意思是「多出來的勞動力」。另一個常見的說法是「貧困勞動力」。（ASPI p.6）",
+    "職業技能教育培訓中心": "官方給新疆拘留設施的名稱。ASPI 和多數研究者稱它為「再教育營」。（ASPI p.4、p.8）",
+    "管理員": "政府派來跟著工人的人。官方文件寫著每 50 名工人配一名。（ASPI p.6）",
+    "清真": "依伊斯蘭教規準備的食物。穆斯林只吃清真食物。"
+  },
+  en: {
+    "xinjiang": "Xinjiang is China's westernmost region, about 46 times the size of Taiwan. Uyghurs are its largest ethnic group; they speak a Turkic language and are mostly Muslim. Since 2017, more than a million Uyghurs and other Turkic Muslims have been held in \"re-education camps\". (ASPI p.4)",
+    "hotan": "A prefecture in southern Xinjiang, on the southern edge of the Taklamakan Desert. The Chinese government has described it as \"backward\" and \"disturbed by religious extremism\". (ASPI p.8)",
+    "surplus labour": "The official term for these workers. Another is \"poverty-stricken labour\". (ASPI p.6)",
+    "vocational skills education and training centre": "The official name for Xinjiang's detention facilities, which ASPI and most researchers call \"re-education camps\". (ASPI pp.4, 8)",
+    "minder": "A government official assigned to watch the workers; official documents specify one for every 50 workers. (ASPI p.6)",
+    "halal": "Food prepared according to Islamic law, the only food many Muslims will eat."
+  }
+};
+
+/* ===== 證據等級 ===== */
+const LV = {
+  zh: { 1: "① 官方文件／官媒", 2: "② 媒體／研究調查", 3: "③ 轉述・未經查證", u: "無法查證", s: "工廠／品牌自述" },
+  en: { 1: "① official / state media", 2: "② media / research", 3: "③ second-hand, unverified", u: "unverifiable", s: "company's own claim" }
 };
 
 /* ===== 文字（中／英） ===== */
@@ -136,11 +200,12 @@ const T = {
   zh: {
     langBtn: "EN",
     title: "名冊上的勾",
-    sub: "一個關於新疆勞動轉移的故事",
+    sub: "一名維吾爾女工，從新疆和田到山東鞋廠",
     intro: [
-      "你接下來會扮演米赫莉（Mihray），一名來自和田的維吾爾女性。",
-      "她是虛構的。她遇到的每一件事都不是。每一段下方都標了出處，主要來自澳洲戰略政策研究所（ASPI）2020 年的報告《Uyghurs for Sale》2022 年修正版。",
-      "大約五到八分鐘。"
+      "你接下來會扮演米赫莉（Mihray），一名來自〔新疆〕和田的維吾爾女性。",
+      "她是虛構的。她遇到的每一件事，都有紀錄可查。",
+      "每一次選完，會跳出一張「紀錄」卡，寫出這件事的出處，以及證據有多確定。主要來源是澳洲戰略政策研究所（ASPI）的報告《Uyghurs for Sale》（2020 年發表，2022 年修正版）。",
+      "畫底線的詞可以點開看說明。大約七分鐘。"
     ],
     start: "開始",
     ageQ: "你的年齡",
@@ -154,15 +219,38 @@ const T = {
     needAll: "每一題都要選。",
     go: "繼續",
     cont: "繼續",
-    sceneLabel: n => `第 ${n} 關`,
+    record: "紀錄",
+    mapDist: "直線約 3,600 公里",
+    mapA: "和田", mapB: "青島", mapC: "北京",
     endA: n => `你做了 ${n} 個選擇。`,
     endB: "沒有一個改變了故事。",
     endC: [
-      "這就是報告說的：這些轉移計畫的條件「強烈顯示是強迫勞動」。表面上有選項，實際上沒有。",
-      "報告追到至少 82 個國際品牌的供應鏈，也指出：現在已經很難保證中國製造的產品裡沒有強迫勞動。",
-      "現在，低頭看看你腳上的鞋。"
+      "報告說，這些轉移計畫的條件「強烈顯示是強迫勞動」。表面上有選項，實際上沒有。",
+      "2017 到 2019 年，至少八萬名維吾爾人被這樣送出新疆，進到中國各地的工廠。這些工廠自稱在 82 個國際品牌的供應鏈裡。"
     ],
-    endSrc: "ASPI 2022 修正版 p.3、p.4、p.28",
+    endSrc: "ASPI 2022 修正版 p.3、p.4",
+    endD: "米赫莉沒得選。換你了。",
+    player: {
+      place: "現在｜你在的地方",
+      text: [
+        "看一下你腳上的鞋，或你身上的外套。",
+        "大部分衣服和鞋子，裡面都縫著一張小標籤，寫著品牌和製造地。",
+        "ASPI 的報告列出 82 個品牌。跟衣服、鞋子有關的，有 22 個。",
+        "你可以查。"
+      ],
+      choices: ["查查看。", "算了。"],
+      no: "你可以選。米赫莉不行。"
+    },
+    brandIntro: "以下是 ASPI 報告（2022 修正版）82 個品牌中的 22 個鞋服品牌。資料來自工廠自己公布的客戶、供應商名單和媒體報導，記載的是 2017 到 2019 年的供應鏈關聯，不代表品牌現況。多數品牌表示沒有直接合作、已經停止合作，或否認關聯；ASPI 有收錄的回應寫在下面，完整內容見原文頁碼。",
+    search: "輸入品牌名，例如 Nike",
+    noHit: "這份清單裡沒有這個品牌。不在清單上，不代表供應鏈一定沒問題，只是 ASPI 這份報告沒有記載。",
+    resp: "品牌回應：",
+    howTitle: "怎麼查",
+    how: [
+      "翻出衣服或鞋子裡的標籤，看品牌。",
+      "在上面的搜尋框打品牌名。",
+      "很多品牌會在官網公開工廠名單（通常叫 supplier list 或 manufacturing map），可以拿上面的工廠名去對照，也可以看品牌之後有沒有更新說明。"
+    ],
     postTitle: "最後，同樣兩個問題",
     openQ: "哪一個時刻讓你印象最深？（可以不填）",
     submit: "送出",
@@ -170,6 +258,8 @@ const T = {
     thanks: "謝謝你玩到最後。",
     testMode: "（測試模式：表單還沒接上，回答只存在這台裝置。）",
     noSend: "（未滿 18 歲，沒有送出資料。）",
+    cmpTitle: "故事裡的事，哪些是真的？",
+    fiction: "虛構",
     refsTitle: "參考資料",
     again: "再玩一次",
     disclose: "主角與對白為虛構，事件依據下列報告。"
@@ -177,11 +267,12 @@ const T = {
   en: {
     langBtn: "中",
     title: "The Tick on the List",
-    sub: "A story about labour transfers out of Xinjiang",
+    sub: "A Uyghur woman's journey from Hotan, Xinjiang, to a shoe factory in Shandong",
     intro: [
-      "You are about to play Mihray, a Uyghur woman from Hotan.",
-      "She is fictional. Nothing that happens to her is. Each scene cites its source, mainly the Australian Strategic Policy Institute report Uyghurs for Sale (2020; amended edition 2022).",
-      "It takes about five to eight minutes."
+      "You are about to play Mihray, a Uyghur woman from Hotan in 〔Xinjiang〕.",
+      "She is fictional. Everything that happens to her is on record.",
+      "After each choice, a \"Record\" card shows where the event comes from and how certain the evidence is. The main source is the Australian Strategic Policy Institute report Uyghurs for Sale (published 2020; amended edition 2022).",
+      "Underlined words can be tapped for an explanation. It takes about seven minutes."
     ],
     start: "Begin",
     ageQ: "Your age",
@@ -195,15 +286,38 @@ const T = {
     needAll: "Please answer every question.",
     go: "Continue",
     cont: "Continue",
-    sceneLabel: n => `SCENE ${n}`,
+    record: "RECORD",
+    mapDist: "About 3,600 km in a straight line",
+    mapA: "Hotan", mapB: "Qingdao", mapC: "Beijing",
     endA: n => `You made ${n} choices.`,
     endB: "None of them changed the story.",
     endC: [
-      "This is what the report means when it says the conditions of these transfers \"strongly suggest forced labour\". There are options on the surface, and none underneath.",
-      "The report traced the transfers to the supply chains of at least 82 global brands, and concluded that it is now difficult to guarantee that products made in China are free from forced labour.",
-      "Now look down at your shoes."
+      "The report says the conditions of these transfers \"strongly suggest forced labour\". There were options on the surface, and none underneath.",
+      "Between 2017 and 2019, at least 80,000 Uyghurs were sent out of Xinjiang this way, to factories across China that claim to supply 82 global brands."
     ],
-    endSrc: "ASPI, amended 2022, pp. 3, 4, 28",
+    endSrc: "ASPI, amended 2022, pp. 3, 4",
+    endD: "Mihray had no choice. Now it's your turn.",
+    player: {
+      place: "Now | Wherever you are",
+      text: [
+        "Look at the shoes on your feet, or the jacket you're wearing.",
+        "Most clothes and shoes have a small label sewn inside, with the brand and where it was made.",
+        "The ASPI report names 82 brands. 22 of them make clothing or shoes.",
+        "You can check."
+      ],
+      choices: ["Check.", "Never mind."],
+      no: "You can choose. Mihray couldn't."
+    },
+    brandIntro: "These are the 22 clothing and footwear brands among the 82 named in the ASPI report (amended 2022). The links come from factories' own customer claims, supplier lists and media reports, and describe supply chains in 2017–2019, not the brands' current situation. Many brands said they had no direct relationship, had ended it, or denied any link; responses recorded by ASPI are noted below, with page numbers for the full text.",
+    search: "Type a brand, e.g. Nike",
+    noHit: "That brand isn't on this list. That doesn't mean its supply chain is clean, only that this ASPI report doesn't name it.",
+    resp: "Brand response: ",
+    howTitle: "How to check",
+    how: [
+      "Find the label inside your clothes or shoes and check the brand.",
+      "Type the brand name into the search box above.",
+      "Many brands publish their factory lists online (often called a \"supplier list\" or \"manufacturing map\"). You can compare them with the factories above, and see whether the brand has posted updates since."
+    ],
     postTitle: "Finally, the same two questions",
     openQ: "Which moment stayed with you most? (optional)",
     submit: "Submit",
@@ -211,20 +325,26 @@ const T = {
     thanks: "Thank you for playing to the end.",
     testMode: "(Test mode: the form isn't connected yet; answers are stored on this device only.)",
     noSend: "(Under 18: nothing was sent.)",
+    cmpTitle: "What in the story is real?",
+    fiction: "fiction",
     refsTitle: "Sources",
     again: "Play again",
     disclose: "The protagonist and dialogue are fictional; the events are based on the sources below."
   }
 };
 
-/* ===== 關卡 ===== */
+/* ===== 關卡（kind: "map" 是不給選項的過場） ===== */
 const SCENES = [
   {
     id: "village", sound: "wind", media: "village",
     zh: {
+      place: "新疆和田地區墨玉縣｜2017｜離山東青島直線約 3,600 公里",
       text: [
-        "幹部拿著名冊走進你家。",
-        "他說你是「富余劳动力」。縣政府 2019 年的工作報告寫著：培訓一批，就業一批，轉移一批。",
+        "你家在〔和田〕的綠洲邊上，院子裡有兩棵核桃樹。",
+        "你二十歲。父親走得早，母親的腿不好，家裡的地只有你和她在顧。",
+        "這天下午，村裡的幹部拿著一本名冊走進你家。",
+        "他說政府要送年輕人去「培訓」，培訓完，會安排工作。",
+        "他翻到某一頁，說你是〔富余劳动力〕。",
         "他在等你回答。"
       ],
       choices: ["「我願意去。」", "「我要留下照顧母親。」"],
@@ -232,12 +352,20 @@ const SCENES = [
         "他點點頭，在你的名字旁邊打了一個勾。",
         "他說，你母親，政府會派人照看。然後在你的名字旁邊打了一個勾。"
       ],
-      src: "ASPI 2022 修正版 p.4、p.6（「富余劳动力」）、p.7（幹部監看工人家屬）、p.13（墨玉縣 2019 年工作報告）"
+      card: [
+        ["「富余劳动力」是官方文件對這些工人的稱呼。（p.6）", 1],
+        ["墨玉縣政府 2019 年的工作報告寫著：「培訓一批，就業一批，轉移一批。」（p.13）", 1],
+        ["拒絕政府安排的工作，可能面臨任意拘留。（p.4，《紐約時報》報導）", 2]
+      ]
     },
     en: {
+      place: "Karakax County, Hotan, Xinjiang | 2017 | About 3,600 km from Qingdao, Shandong",
       text: [
-        "A cadre walks into your home holding a list.",
-        "He calls you \"surplus labour\". The county government's 2019 work report says: for every batch trained, a batch of employment, and a batch transferred.",
+        "Your home is on the edge of an oasis in 〔Hotan〕. There are two walnut trees in the yard.",
+        "You are twenty. Your father died young, your mother's legs are bad, and only the two of you work the land.",
+        "One afternoon, the village cadre walks into your home holding a list.",
+        "He says the government is sending young people for \"training\", and after training they will be given jobs.",
+        "He turns to a page and says you are 〔surplus labour〕.",
         "He is waiting for your answer."
       ],
       choices: ["\"I'll go.\"", "\"I need to stay and look after my mother.\""],
@@ -245,14 +373,22 @@ const SCENES = [
         "He nods, and puts a tick next to your name.",
         "He says the government will send someone to look in on your mother. Then he puts a tick next to your name."
       ],
-      src: "ASPI, amended 2022, p.4, p.6 (\"surplus labour\"), p.7 (cadres watching workers' families), p.13 (Karakax 2019 work report)"
+      card: [
+        ["\"Surplus labour\" is the term official documents use for these workers. (p.6)", 1],
+        ["Karakax County's 2019 government work report reads: \"For every batch that is trained, a batch of employment will be arranged and a batch will be transferred.\" (p.13)", 1],
+        ["People who refuse government work assignments face the threat of arbitrary detention. (p.4, New York Times reporting)", 2]
+      ]
     }
   },
   {
     id: "school", sound: "drone", media: "school",
     zh: {
+      place: "墨玉縣，〔職業技能教育培訓中心〕｜2017",
       text: [
-        "你在一間「學校」待了一年。圍牆很高，門口有安檢。",
+        "勾打完的第三天，一輛車停在你家門口。你只來得及帶一件外套。",
+        "他們叫那裡「學校」。圍牆很高，門口有安檢，晚上宿舍的門從外面鎖上。",
+        "每天上普通話、上政治課，唱同一首歌。",
+        "你在那裡待了快一年。",
         "今天他們宣布：你結業了。",
         "下一步，是工作。"
       ],
@@ -261,11 +397,19 @@ const SCENES = [
         "沒有人回答你。名單上的名字被一個一個唸出來。",
         "名單上的名字被一個一個唸出來，其中一個是你。"
       ],
-      src: "ASPI 2022 修正版 p.4（官方稱學員已「結業」，下一步是工廠）、p.18（伽師縣職業學校「畢業生」被整批轉往安徽，衛星影像顯示擴建安全設施）"
+      card: [
+        ["官方說，營裡的「學員」都已經「結業」，下一步是到工廠工作。（p.4）", 1],
+        ["喀什伽師縣一間「職業學校」，衛星影像顯示 2017 年起加蓋了圍欄和安全設施，樣子跟其他再教育營一樣。（p.18）", 2],
+        ["2018 年 2 月，這間學校 63 名「畢業生」被整批送到安徽的成衣廠。（p.18，政府報告）", 1]
+      ]
     },
     en: {
+      place: "Karakax County, 〔Vocational Skills Education and Training Centre〕 | 2017",
       text: [
-        "You have spent a year at a \"school\". The walls are high. There is a security check at the gate.",
+        "Three days after the tick, a car stops outside your house. You have time to grab one coat.",
+        "They call it a \"school\". The walls are high, there is a security check at the gate, and at night the dormitory doors are locked from outside.",
+        "Every day there is Mandarin, political class, and the same song.",
+        "You are there for almost a year.",
         "Today they announce that you have graduated.",
         "The next step is work."
       ],
@@ -274,44 +418,54 @@ const SCENES = [
         "No one answers. Names on a list are read out, one by one.",
         "Names on a list are read out, one by one. One of them is yours."
       ],
-      src: "ASPI, amended 2022, p.4 (officials say trainees have \"graduated\" and move on to factory work), p.18 (\"graduates\" of a Jiashi county vocational school transferred as a group to Anhui; satellite imagery shows added security)"
+      card: [
+        ["Officials say all \"trainees\" in the camps have \"graduated\" and moved on to factory work. (p.4)", 1],
+        ["Satellite imagery shows a \"vocational school\" in Jiashi County, Kashgar, adding fences and security features from 2017, in the style of other camps. (p.18)", 2],
+        ["In February 2018, 63 of its \"graduates\" were transferred as a group to a garment factory in Anhui. (p.18, government report)", 1]
+      ]
     }
   },
   {
-    id: "train", sound: "train", media: "train",
+    id: "train", kind: "map", sound: "train",
     zh: {
+      place: "從和田到青島｜2017 年底",
       text: [
-        "專用列車。整節車廂只有維吾爾人。",
-        "合約是一年，或更久。每五十個人，配一名政府派來的管理員。",
-        "車窗外的戈壁一直沒有變。"
+        "出發前，縣裡辦了一場歡送儀式。有人拍照，照片後來登在官方的帳號上。",
+        "專用列車。整節車廂都是維吾爾人。",
+        "合約一年，或更久。每五十個人，配一名政府派來的〔管理員〕。",
+        "窗外的戈壁看了一天，還是一樣。"
       ],
-      choices: ["看著窗外。", "閉上眼睛睡。"],
-      results: [
-        "窗玻璃上映出走道。管理員坐在那裡，一直醒著。",
-        "你睡不著。走道上的管理員一直醒著。"
-      ],
-      src: "ASPI 2022 修正版 p.6（專用隔離列車、合約一年以上、每 50 名工人一名管理員）"
+      card: [
+        ["2018 年 7 月，和田地區策勒縣替 176 名要去青島泰光工作的工人辦了歡送儀式，照片登在官方微信帳號。（p.11）", 1],
+        ["工人搭專用的隔離列車，合約通常一年以上，每 50 人配一名管理員。（p.6）", 1],
+        ["新疆政府 2018 年的規定：每把一名工人轉移到新疆以外，組織的人拿 300 元，是轉移到新疆境內的 15 倍；接收的工廠每簽一年合約，拿 1,000 元。（p.15）", 1]
+      ]
     },
     en: {
+      place: "From Hotan to Qingdao | Late 2017",
       text: [
+        "Before you leave, the county holds a farewell ceremony. Someone takes photos; they later appear on an official account.",
         "A dedicated train. Everyone in the carriage is Uyghur.",
-        "The contract is for a year or more. For every fifty workers there is one government minder.",
-        "The desert outside the window does not change."
+        "The contract is for a year or more. For every fifty workers there is one government 〔minder〕.",
+        "You watch the desert all day. It does not change."
       ],
-      choices: ["Look out of the window.", "Close your eyes and sleep."],
-      results: [
-        "The glass reflects the aisle. The minder sits there, awake the whole time.",
-        "You can't sleep. The minder in the aisle stays awake the whole time."
-      ],
-      src: "ASPI, amended 2022, p.6 (segregated trains, contracts of a year or more, one minder per 50 workers)"
+      card: [
+        ["In July 2018, Qira County in Hotan held a farewell ceremony for 176 workers bound for Taekwang in Qingdao; the photos were posted on an official WeChat account. (p.11)", 1],
+        ["Workers travel on segregated trains, usually on contracts of a year or more, with one minder per 50 workers. (p.6)", 1],
+        ["Under a 2018 Xinjiang government rule, organisers received ¥300 for every worker transferred out of Xinjiang, 15 times the rate for transfers within it; receiving factories got ¥1,000 for each one-year contract. (p.15)", 1]
+      ]
     }
   },
   {
     id: "factory", sound: "sewing", media: "factory",
     zh: {
+      place: "山東青島萊西市，青島泰光製鞋",
       text: [
-        "山東，一間鞋廠。",
-        "瞭望塔。刺網。圍欄上的鐵絲網朝向裡面，不是外面。側門的警務站裝了人臉辨識鏡頭。",
+        "泰光是全世界替 Nike 做鞋最多的工廠之一。",
+        "你們住在工廠旁邊的宿舍，跟漢族工人分開。",
+        "瞭望塔。刺網。圍欄上的鐵絲網朝裡面，不是外面。",
+        "你可以走到工廠外面的街上，但側門有一間警務站，鏡頭會認出你的臉。",
+        "你幾乎不會說普通話。外面的人說的話，你聽不懂。",
         "白天，你縫鞋面。"
       ],
       choices: ["低頭，繼續縫。", "抬頭，看那個鏡頭。"],
@@ -319,12 +473,19 @@ const SCENES = [
         "縫紉機的聲音蓋過一切。",
         "鏡頭也在看你。你低下頭，繼續縫。"
       ],
-      src: "ASPI 2022 修正版 p.8（青島泰光製鞋，萊西）、p.10（《華盛頓郵報》記者看到的瞭望塔、刺網、向內的鐵絲網與人臉辨識）"
+      card: [
+        ["2020 年 1 月，泰光約有 600 名新疆來的工人，大多是和田、喀什來的維吾爾女性。官媒說 2019 年底約 800 人。（p.8 與註 47，《華盛頓郵報》）", 2],
+        ["《華盛頓郵報》記者 2020 年 1 月拍到瞭望塔、刺網、向內的鐵絲網，以及裝人臉辨識的警務站；也寫到工人住在跟漢族工人分開的宿舍、幾乎不會說普通話。（p.10）", 2]
+      ]
     },
     en: {
+      place: "Laixi, Qingdao, Shandong | Qingdao Taekwang Shoes",
       text: [
-        "Shandong. A shoe factory.",
-        "Watchtowers. Razor wire. The fence's barbed wire points inward, not out. The police post at the side gate has facial-recognition cameras.",
+        "Taekwang is one of the largest makers of Nike shoes in the world.",
+        "You live in dormitories next to the factory, apart from the Han workers.",
+        "Watchtowers. Razor wire. The barbed wire on the fence points inward, not out.",
+        "You may walk the streets outside, but the police post at the side gate has cameras that know your face.",
+        "You speak almost no Mandarin. You can't understand what people outside are saying.",
         "By day, you stitch shoe uppers."
       ],
       choices: ["Keep your head down and keep sewing.", "Look up at the camera."],
@@ -332,128 +493,246 @@ const SCENES = [
         "The noise of the machines drowns out everything.",
         "The camera is looking back. You lower your head and keep sewing."
       ],
-      src: "ASPI, amended 2022, p.8 (Qingdao Taekwang Shoes, Laixi), p.10 (watchtowers, razor wire, inward-facing barbed wire and facial recognition seen by Washington Post reporters)"
-    }
-  },
-  {
-    id: "night", sound: "drone", media: "night",
-    zh: {
-      text: [
-        "下班之後，是夜校。",
-        "學普通話，唱國歌。",
-        "夜校叫「石榴籽」，名字出自習近平的一句話：各民族要像石榴籽一樣緊緊抱在一起。"
-      ],
-      choices: ["去上課。", "跟管理員說你太累了。"],
-      results: [
-        "你跟著唸。聲音很整齊。",
-        "管理員看著你，沒有說話。你想起家鄉的幹部，也正看著你母親。你去上課了。"
-      ],
-      src: "ASPI 2022 修正版 p.6（下班後的普通話課與思想教育）、p.7（幹部監看工人老家家屬）、p.8–9（泰光「石榴籽」夜校）"
-    },
-    en: {
-      text: [
-        "After work comes night school.",
-        "Mandarin lessons. The national anthem.",
-        "The school is called \"Pomegranate Seed\", after Xi Jinping's words: every ethnic group must bind tightly together like the seeds of a pomegranate."
-      ],
-      choices: ["Go to class.", "Tell the minder you're too tired."],
-      results: [
-        "You recite along with the others. The voices are perfectly in time.",
-        "The minder looks at you and says nothing. You think of the cadre back home, watching your mother. You go to class."
-      ],
-      src: "ASPI, amended 2022, p.6 (Mandarin and ideological classes after work), p.7 (cadres watching families back home), pp.8–9 (Taekwang's \"Pomegranate Seed\" night school)"
-    }
-  },
-  {
-    id: "dorm", sound: "drone", media: "dorm",
-    zh: {
-      text: [
-        "警察來搜宿舍，一支一支檢查手機。",
-        "工人之間流傳：被搜出古蘭經的人，會被送回「再教育營」三到五年。",
-        "工廠對面那間餐廳，招牌上的「清真」被劃掉了。過節的時候，你們也不能回家。",
-        "你枕頭下有母親抄給你的一頁經文。"
-      ],
-      choices: ["把它藏得更深。", "自己交出去。"],
-      results: [
-        "他們沒有找到。你一整夜沒有睡。",
-        "他們收走了。你身上，再也沒有家裡的東西。"
-      ],
-      src: "ASPI 2022 修正版 p.7（宗教人權 NGO Bitter Winter 轉述工人說法：搜宿舍、查手機，搜到古蘭經送回營 3–5 年）、p.10（「清真」字樣被劃掉、不能回家過節）"
-    },
-    en: {
-      text: [
-        "Police come to search the dormitory. They check every phone, one by one.",
-        "Workers say that anyone found with a Quran is sent back to the \"re-education camp\" for three to five years.",
-        "Across the road, the word \"halal\" has been crossed out on the restaurant sign. You are not allowed home for the holidays.",
-        "Under your pillow is a page of scripture your mother copied out for you."
-      ],
-      choices: ["Hide it deeper.", "Hand it over yourself."],
-      results: [
-        "They don't find it. You don't sleep all night.",
-        "They take it. You no longer have anything from home."
-      ],
-      src: "ASPI, amended 2022, p.7 (workers quoted by the NGO Bitter Winter: dorm searches, phone checks, 3–5 years in a camp if a Quran is found), p.10 (\"halal\" crossed out, no going home for holidays)"
+      card: [
+        ["In January 2020, about 600 workers from Xinjiang were at Taekwang, mostly Uyghur women from Hotan and Kashgar. State media put the figure at about 800 at the end of 2019. (p.8 and note 47, Washington Post)", 2],
+        ["In January 2020, Washington Post reporters photographed watchtowers, razor wire, inward-facing barbed wire and a police post with facial recognition; they also reported segregated dormitories and that the workers spoke almost no Mandarin. (p.10)", 2]
+      ]
     }
   },
   {
     id: "letter", sound: "drone", media: "letter",
     zh: {
+      place: "泰光宿舍｜2018 年 1 月",
       text: [
-        "一封寫給家鄉政府的感謝信，在宿舍裡傳著。",
-        "信是用中文寫的：寫大家過去多窮，現在月薪兩千八百五十元。",
-        "信上署名的，是一百三十個維吾爾工人。輪到你寫幾句。"
+        "一封寫給和田政府的感謝信，在宿舍裡傳著。",
+        "信是用中文寫的。寫大家過去有多窮，現在每個月能領兩千八百五十元。",
+        "信的後半段寫：來到青島之後，大家認清了宗教極端主義的危險，前面是「美好的生活」。",
+        "你看不太懂上面的字。有人唸給你聽。",
+        "信上要有一百三十個人的名字。輪到你了。"
       ],
       choices: ["寫你過去多窮、現在多好。", "寫你真正想說的。"],
       results: [
-        "信寄出去了。刊在和田媒體上的，是那封感謝信。",
-        "你寫了一行，又停下來。信寄出去了。刊在和田媒體上的，是那封感謝信。"
+        "信寄出去了。和田的媒體登出了這封感謝信。",
+        "你寫了一行，又停下來。信寄出去了。和田的媒體登出了這封感謝信。"
       ],
-      src: "ASPI 2022 修正版 p.11（2018 年 1 月和田媒體刊出泰光 130 名維吾爾工人以中文寫的感謝信，月薪 ¥2,850；ASPI 無法查證薪資與這封信的真實性）"
+      card: [
+        ["2018 年 1 月，和田當地媒體登出泰光 130 名維吾爾工人以中文寫給和田地區政府的感謝信，內容包括月薪 2,850 元，以及認清宗教極端主義的危險。（p.11，信被登出是官媒自己的報導）", 1],
+        ["信的內容是否屬實、工人實際領多少錢，ASPI 都無法查證。（p.11）", "u"]
+      ]
     },
     en: {
+      place: "Taekwang dormitory | January 2018",
       text: [
-        "A letter of thanks to the government back home is passed around the dormitory.",
+        "A letter of thanks to the Hotan government is passed around the dormitory.",
         "It is written in Mandarin: how poor everyone used to be, and that they now earn 2,850 yuan a month.",
-        "It comes from 130 Uyghur workers. Now it is your turn to add a few lines."
+        "The second half says that since coming to Qingdao, they have learned the dangers of religious extremism, and a \"beautiful life\" lies ahead.",
+        "You can barely read it. Someone reads it out to you.",
+        "The letter needs 130 names. It is your turn."
       ],
       choices: ["Write how poor you were, and how good things are now.", "Write what you really want to say."],
       results: [
         "The letter is sent. Hotan media publish it as a letter of thanks.",
         "You write one line, then stop. The letter is sent. Hotan media publish it as a letter of thanks."
       ],
-      src: "ASPI, amended 2022, p.11 (in January 2018 Hotan media published a letter of gratitude in Mandarin from 130 Uyghur workers at Taekwang, citing a monthly wage of ¥2,850; ASPI could not verify the wages or the authenticity of the letter)"
+      card: [
+        ["In January 2018, local Hotan media published a letter in Mandarin from 130 Uyghur workers at Taekwang to the Hotan government, citing a monthly wage of ¥2,850 and the dangers of religious extremism. (p.11; the publication itself is state media's own report)", 1],
+        ["ASPI could not verify the letter's authenticity or the wages actually paid. (p.11)", "u"]
+      ]
+    }
+  },
+  {
+    id: "night", sound: "drone", media: "night",
+    zh: {
+      place: "泰光廠區，「石榴籽」夜校｜2019 年 6 月",
+      text: [
+        "下班之後，是夜校。",
+        "開班那天，地方統戰部的官員站在台上，要你們「增強對國家和民族的認同」。",
+        "夜校叫「石榴籽」，名字出自習近平的一句話：各民族要像石榴籽一樣緊緊抱在一起。",
+        "學普通話，唱國歌。",
+        "你已經縫了一整天的鞋。"
+      ],
+      choices: ["去上課。", "跟管理員說你太累了。"],
+      results: [
+        "你跟著唸。聲音很整齊。",
+        "管理員看著你，沒有說話。你想起家鄉的幹部，這時候也正看著你母親。你去上課了。"
+      ],
+      card: [
+        ["2019 年 6 月泰光夜校開班，統戰部官員要工人加強對國家和民族的認同；校名出自習近平的講話。（p.9，官方微信帳號）", 1],
+        ["夜校的課程跟新疆再教育營的課程非常相似。（p.8）", 2],
+        ["有些地方政府會派幹部同時監看工人在新疆老家的家人。（p.7）", 1]
+      ]
+    },
+    en: {
+      place: "Taekwang compound, \"Pomegranate Seed\" night school | June 2019",
+      text: [
+        "After work comes night school.",
+        "At the opening ceremony, an official from the local United Front department tells you to \"strengthen your identification with the state and the nation\".",
+        "The school is called \"Pomegranate Seed\", after Xi Jinping's words: every ethnic group must bind tightly together like the seeds of a pomegranate.",
+        "Mandarin lessons. The national anthem.",
+        "You have been sewing shoes all day."
+      ],
+      choices: ["Go to class.", "Tell the minder you're too tired."],
+      results: [
+        "You recite along with the others. The voices are perfectly in time.",
+        "The minder looks at you and says nothing. You think of the cadre back home, who is watching your mother right now. You go to class."
+      ],
+      card: [
+        ["Taekwang's night school opened in June 2019; a United Front official urged workers to identify with the state and nation. The name comes from a Xi Jinping speech. (p.9, official WeChat account)", 1],
+        ["The curriculum closely mirrors that of Xinjiang's re-education camps. (p.8)", 2],
+        ["Some local governments send cadres to watch workers' families back in Xinjiang. (p.7)", 1]
+      ]
+    }
+  },
+  {
+    id: "dorm", sound: "drone", media: "dorm",
+    zh: {
+      place: "泰光宿舍｜2019",
+      text: [
+        "工廠對面那間餐廳，招牌上的〔清真〕兩個字被劃掉了。",
+        "過節的時候，漢族工人回家了，你們不能回去。",
+        "工人之間在傳：別的工廠，警察會來搜宿舍，一支一支檢查手機。被搜出古蘭經的人，會被送回營裡三到五年。",
+        "你枕頭下有一頁母親抄給你的經文。",
+        "今晚，走廊上有腳步聲。"
+      ],
+      choices: ["把它藏得更深。", "自己交出去。"],
+      results: [
+        "腳步聲停在隔壁，又走遠了。你一整夜沒有睡。",
+        "你把那一頁交給管理員。你身上，再也沒有家裡的東西。"
+      ],
+      card: [
+        ["工廠對面的餐廳「清真」字樣被劃掉、維吾爾工人不能回家過節，是《華盛頓郵報》的報導。（p.10）", 2],
+        ["搜宿舍、查手機、搜到古蘭經送回營 3 到 5 年，來自一名被送到福建工作的維吾爾人對宗教人權組織 Bitter Winter 的轉述，不是泰光的事。（p.7）", 3]
+      ]
+    },
+    en: {
+      place: "Taekwang dormitory | 2019",
+      text: [
+        "On the restaurant across the road, the word 〔halal〕 has been crossed out.",
+        "At holidays, the Han workers go home. You are not allowed to.",
+        "Word goes around among the workers: at other factories, police search the dormitories and check every phone. Anyone found with a Quran is sent back to the camp for three to five years.",
+        "Under your pillow is a page of scripture your mother copied out for you.",
+        "Tonight, there are footsteps in the corridor."
+      ],
+      choices: ["Hide it deeper.", "Hand it over yourself."],
+      results: [
+        "The footsteps stop next door, then move away. You don't sleep all night.",
+        "You hand the page to the minder. You no longer have anything from home."
+      ],
+      card: [
+        ["The crossed-out \"halal\" sign and the ban on going home for holidays were reported by the Washington Post. (p.10)", 2],
+        ["The dorm searches, phone checks and 3–5 years in a camp for a Quran come from a Uyghur worker sent to Fujian, speaking to the religious rights NGO Bitter Winter. This was not reported at Taekwang. (p.7)", 3]
+      ]
     }
   },
   {
     id: "box", sound: "sewing", media: "box",
     zh: {
+      place: "泰光出貨區｜2020",
       text: [
-        "你縫好的鞋被裝進紙箱。箱子上的標籤，是 Nike。",
+        "你縫好的鞋被裝進紙箱，封箱，搬上卡車。箱子上印著 Nike。",
         "這間工廠每年替 Nike 做超過七百萬雙鞋。",
-        "2020 年，Nike 對媒體說，這間工廠剩下的新疆工人「已經全部回家」了。"
+        "2020 年 3 月，ASPI 發表報告，把這間工廠寫了進去。",
+        "同一年，Nike 對媒體說，這間工廠剩下的新疆工人「已經全部回家」了。",
+        "名冊上，你的名字旁邊又多了一個勾。"
       ],
       choices: ["回家。", "留下。"],
-      results: [
-        "沒有人問過你。",
-        "沒有人問過你。"
-      ],
-      src: "ASPI 2022 修正版 p.8（泰光每年替 Nike 生產超過 700 萬雙）；Radio Free Asia 2020-07-21（Nike 稱泰光青島廠的新疆員工已全部回家）。他們是否自願回去、回去後如何，沒有獨立查證；ASPI p.29 正是提醒不要讓工人被非自願送回新疆。"
+      results: ["沒有人問過你。", "沒有人問過你。"],
+      card: [
+        ["泰光每年替 Nike 生產超過 700 萬雙鞋。（p.8，泰光官網的公司簡介）", "s"],
+        ["2020 年 7 月，Nike 對 Radio Free Asia 表示泰光青島廠的新疆員工已全部回家。（Radio Free Asia 2020-07-21）", "s"],
+        ["他們是不是自願回去、回去之後怎麼樣，都沒有獨立查證。ASPI 提醒，處理這件事時不能讓工人再被非自願地遷移。（p.3、p.29）", "u"]
+      ]
     },
     en: {
+      place: "Taekwang shipping area | 2020",
       text: [
-        "The shoes you sewed go into a cardboard box. The label on the box says Nike.",
+        "The shoes you sewed go into cardboard boxes, are sealed, and loaded onto a truck. The boxes say Nike.",
         "This factory makes more than seven million pairs of shoes for Nike every year.",
-        "In 2020, Nike told reporters that the remaining Xinjiang workers at this factory had \"all gone home\"."
+        "In March 2020, ASPI published its report, and this factory was in it.",
+        "The same year, Nike told reporters that the remaining Xinjiang workers at this factory had \"all gone home\".",
+        "On the list, there is another tick next to your name."
       ],
       choices: ["Go home.", "Stay."],
-      results: [
-        "No one asked you.",
-        "No one asked you."
-      ],
-      src: "ASPI, amended 2022, p.8 (Taekwang makes more than 7 million pairs a year for Nike); Radio Free Asia, 21 July 2020 (Nike says the Xinjiang workers at Taekwang's Qingdao plant had all gone home). Whether they went voluntarily, and what happened after, has not been independently verified; ASPI p.29 warns against workers being involuntarily sent back to Xinjiang."
+      results: ["No one asked you.", "No one asked you."],
+      card: [
+        ["Taekwang makes more than 7 million pairs of shoes a year for Nike. (p.8, Taekwang's own company profile)", "s"],
+        ["In July 2020, Nike told Radio Free Asia that the Xinjiang workers at Taekwang's Qingdao plant had all gone home. (Radio Free Asia, 21 July 2020)", "s"],
+        ["Whether they went voluntarily, and what happened after, has not been independently verified. ASPI warns that any response must not expose workers to further involuntary transfers. (pp.3, 29)", "u"]
+      ]
     }
   }
 ];
+
+/* ===== 品牌清單（ASPI 修正版附錄，82 個品牌中的鞋服品牌；Skechers 依組長決定不列） ===== */
+const FAC = {
+  huafu:    { zh: "華孚色紡（安徽）", en: "Huafu Top Dyed Melange Yarn (Anhui)" },
+  guosheng: { zh: "江蘇國泰國盛（新疆境內工廠）", en: "Jiangsu Guotai Guosheng (factory inside Xinjiang)" },
+  jifa:     { zh: "青島即發（新疆境內工廠）", en: "Qingdao Jifa (factory inside Xinjiang)" },
+  hyp:      { zh: "浩緣朋（安徽）", en: "Haoyuanpeng (Anhui)" },
+  synergy:  { zh: "南京新一棉（江蘇）", en: "Nanjing Synergy Textiles (Jiangsu)" },
+  youngorX: { zh: "雅戈爾新疆公司", en: "Youngor's Xinjiang company" },
+  youngorG: { zh: "雅戈爾集團", en: "Youngor Group" },
+  youngorO: { zh: "雅戈爾旗下品牌", en: "a brand owned by Youngor" },
+  esquel:   { zh: "溢達（新疆境內工廠）", en: "Esquel (factories inside Xinjiang)" },
+  taekwang: { zh: "青島泰光（山東）", en: "Qingdao Taekwang (Shandong)" }
+};
+const BRANDS = [
+  { n: "Abercrombie & Fitch", f: ["huafu", "guosheng", "jifa"], p: "33, 38, 39",
+    r: { zh: "稱已停止使用華孚；對另兩間稱「不認為」有向它們採購。", en: "Said it had stopped using Huafu; said it \"does not believe\" it sources from the other two." } },
+  { n: "Adidas", f: ["huafu", "hyp", "jifa"], p: "33, 35, 39",
+    r: { zh: "稱已停止使用華孚；稱與浩緣朋沒有直接關係，正在調查對方使用 Adidas 標誌。", en: "Said it had stopped using Huafu; said it has no direct relationship with Haoyuanpeng and is investigating its use of the Adidas logo." } },
+  { n: "Calvin Klein", f: ["synergy", "youngorX", "guosheng", "esquel"], p: "32, 33, 38, 39" },
+  { n: "Carter's", f: ["synergy"], p: "32" },
+  { n: "Cerruti 1881", f: ["youngorG"], p: "33" },
+  { n: "Fila", f: ["hyp", "esquel"], p: "35, 39" },
+  { n: "Gap", f: ["youngorX", "jifa"], p: "33, 39" },
+  { n: "H&M", f: ["huafu"], p: "33" },
+  { n: "Hart Schaffner Marx", f: ["youngorO"], p: "33" },
+  { n: "Jack & Jones", f: ["youngorX", "esquel"], p: "33, 39" },
+  { n: "L.L.Bean", f: ["youngorX"], p: "33" },
+  { n: "Lacoste", f: ["youngorX", "huafu", "esquel"], p: "33, 39" },
+  { n: "Li-Ning", f: ["synergy", "esquel"], p: "32, 39" },
+  { n: "Mayor", f: ["youngorO"], p: "33" },
+  { n: "Nike", f: ["taekwang", "hyp", "jifa", "esquel"], p: "8, 35, 39",
+    r: { zh: "否認與浩緣朋、即發、溢達有關係。", en: "Denied any relationship with Haoyuanpeng, Jifa and Esquel." } },
+  { n: "Polo Ralph Lauren", f: ["youngorX", "guosheng", "esquel"], p: "33, 38, 39" },
+  { n: "Puma", f: ["huafu", "hyp"], p: "33, 35" },
+  { n: "Tommy Hilfiger", f: ["youngorX", "guosheng", "esquel"], p: "33, 38, 39" },
+  { n: "Uniqlo", f: ["youngorX", "jifa"], p: "33, 39" },
+  { n: "Victoria's Secret", f: ["huafu"], p: "33",
+    r: { zh: "母公司 L Brands 稱 2020 年 1 月已停止向華孚採購，2021 年 1 月起不再採購中國棉。", en: "Parent company L Brands said it stopped sourcing from Huafu in January 2020 and has sourced no cotton from China since January 2021." } },
+  { n: "Zara", f: ["huafu", "guosheng"], p: "33, 38",
+    r: { zh: "母公司 Inditex 稱沒有直接或間接與國泰國盛合作。", en: "Owner Inditex said it has not engaged Guotai Guosheng directly or indirectly." } },
+  { n: "Zegna", f: ["youngorG"], p: "33" }
+];
+
+/* ===== 逐關對照（感謝頁選讀） ===== */
+const CMP = {
+  zh: [
+    ["幹部拿名冊登記「富余劳动力」", "官方用語；墨玉縣 2019 年工作報告「培訓一批，就業一批，轉移一批」", "①", "p.6、13"],
+    ["「學校」結業後分發工作", "官方稱學員已結業；伽師縣職業學校的衛星影像，63 名畢業生被送往安徽", "①②", "p.4、18"],
+    ["歡送儀式、專用列車、每 50 人一名管理員", "策勒縣 2018 年歡送 176 人；官方文件", "①", "p.6、11"],
+    ["瞭望塔、刺網、人臉辨識、隔離宿舍", "《華盛頓郵報》2020 年 1 月實地報導", "②", "p.10"],
+    ["130 人的感謝信", "和田媒體 2018 年 1 月登出；內容與薪資無法查證", "①／無法查證", "p.11"],
+    ["石榴籽夜校、幹部監看家人", "官方微信；官媒", "①", "p.7、9"],
+    ["「清真」被劃掉、不能回家過節", "《華盛頓郵報》", "②", "p.10"],
+    ["搜宿舍、古蘭經送回營", "福建一名工人對 Bitter Winter 的轉述", "③", "p.7"],
+    ["每年 700 萬雙、工人「全部回家」", "泰光公司簡介；Nike 對 Radio Free Asia 的說法", "工廠／品牌自述", "p.8；RFA 2020-07-21"],
+    ["米赫莉的家人、核桃樹、車子、鎖門、經文、腳步聲", "", "虛構", ""]
+  ],
+  en: [
+    ["The cadre registers \"surplus labour\"", "Official term; Karakax 2019 work report: \"a batch trained, a batch employed, a batch transferred\"", "①", "pp.6, 13"],
+    ["\"Graduating\" from the \"school\" into work", "Officials say trainees have graduated; satellite imagery of the Jiashi school; 63 graduates sent to Anhui", "①②", "pp.4, 18"],
+    ["Farewell ceremony, dedicated train, one minder per 50", "Qira County's 2018 farewell for 176 workers; official documents", "①", "pp.6, 11"],
+    ["Watchtowers, razor wire, facial recognition, segregated dorms", "Washington Post on-site reporting, January 2020", "②", "p.10"],
+    ["The letter from 130 workers", "Published by Hotan media in January 2018; contents and wages unverifiable", "① / unverifiable", "p.11"],
+    ["Pomegranate Seed night school; cadres watching families", "Official WeChat account; state media", "①", "pp.7, 9"],
+    ["\"Halal\" crossed out; no going home for holidays", "Washington Post", "②", "p.10"],
+    ["Dorm searches; camp for a Quran", "A worker in Fujian, via Bitter Winter", "③", "p.7"],
+    ["7 million pairs a year; workers \"all gone home\"", "Taekwang's company profile; Nike to Radio Free Asia", "company's own claim", "p.8; RFA 21 Jul 2020"],
+    ["Mihray's family, the walnut trees, the car, the locked doors, the scripture, the footsteps", "", "fiction", ""]
+  ]
+};
 
 const REFS = [
   "Xu, V. X., Cave, D., Leibold, J., Munro, K., & Ruser, N. (2020). Uyghurs for sale: 'Re-education', forced labour and surveillance beyond Xinjiang (Policy Brief No. 26/2020; amended 11 October 2022). Australian Strategic Policy Institute.",
@@ -463,11 +742,11 @@ const REFS = [
 
 /* ===== 聲音（全部用程式合成，沒有外部音檔） ===== */
 const Sound = (() => {
-  let ctx = null, master = null, current = null, muted = false;
+  let ctx = null, master = null, current = null, muted = false, currentKind = null;
   function init() {
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ctx.destination);
   }
   function noiseBuffer() {
     const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -476,18 +755,18 @@ const Sound = (() => {
     return b;
   }
   function stop() {
+    currentKind = null;
     if (!current) return;
     const c = current; current = null;
     try { c.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.4); } catch (e) {}
     setTimeout(() => { c.nodes.forEach(n => { try { n.stop ? n.stop() : null; } catch (e) {} }); c.timers.forEach(clearInterval); }, 1500);
   }
   function play(kind) {
-    if (!ctx) return;
-    stop();
+    if (!ctx || kind === currentKind) return;
+    stop(); currentKind = kind;
     const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
     g.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
     const nodes = [], timers = [];
-    // 底下一直有一個低頻嗡聲
     const drone = ctx.createOscillator(); drone.type = "sine"; drone.frequency.value = 55;
     const dg = ctx.createGain(); dg.gain.value = kind === "wind" ? 0.05 : 0.12;
     drone.connect(dg).connect(g); drone.start(); nodes.push(drone);
@@ -503,16 +782,13 @@ const Sound = (() => {
     }
     if (kind === "train") {
       const buf = noiseBuffer();
-      let beat = 0;
       timers.push(setInterval(() => {
         const s = ctx.createBufferSource(); s.buffer = buf;
         const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 180;
         const e = ctx.createGain(); const t = ctx.currentTime;
         e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.7, t + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
         s.connect(f).connect(e).connect(g); s.start(t); s.stop(t + 0.3);
-        beat++;
       }, 330));
-      timers.push(setInterval(() => {}, 1000));
     }
     if (kind === "sewing") {
       const buf = noiseBuffer();
@@ -546,12 +822,36 @@ const Sound = (() => {
 
 /* ===== 狀態 ===== */
 let lang = "zh";
-const state = { age: null, pre1: null, pre2: null, post1: null, post2: null, open: "", choices: [] };
+const fresh = () => ({ age: null, pre1: null, pre2: null, post1: null, post2: null, open: "", choices: [], player: null });
+const state = fresh();
 let screen = "title", sceneIdx = 0;
 
 const app = document.getElementById("app");
 const L = () => T[lang];
-const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.textContent = html; return e; };
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const choiceScenes = () => SCENES.filter(s => s.kind !== "map");
+
+/* 段落：〔詞〕變成可點的註解 */
+function para(text, cls = "para") {
+  const p = el("p", cls);
+  const parts = text.split(/〔(.+?)〕/);
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) { if (part) p.appendChild(document.createTextNode(part)); return; }
+    const def = GLOSS[lang][lang === "zh" ? part : part.toLowerCase()];
+    if (!def) { p.appendChild(document.createTextNode(part)); return; }
+    const s = el("span", "gl", part);
+    s.setAttribute("role", "button"); s.tabIndex = 0;
+    let box = null;
+    const toggle = () => {
+      if (box) { box.remove(); box = null; s.classList.remove("open"); return; }
+      box = el("div", "gdef", def); p.after(box); s.classList.add("open");
+    };
+    s.onclick = toggle;
+    s.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+    p.appendChild(s);
+  });
+  return p;
+}
 
 function reveal(nodes, step = 700) {
   nodes.forEach((n, i) => setTimeout(() => n.classList.add("show"), 150 + i * step));
@@ -559,25 +859,55 @@ function reveal(nodes, step = 700) {
 }
 
 function mediaSlot(key) {
-  if (!key) return document.createDocumentFragment();
-  const m = MEDIA[key]; const box = el("div", "slot");
-  if (m && m.src) {
-    box.classList.add("filled");
-    const media = m.type === "video" ? Object.assign(document.createElement("video"), { src: m.src, autoplay: true, muted: true, loop: true, playsInline: true }) : Object.assign(document.createElement("img"), { src: m.src, alt: "" });
-    box.appendChild(media);
-    const capText = m.cap && m.cap[lang];
-    if (capText) {
-      const wrap = document.createDocumentFragment();
-      box.style.marginBottom = "8px";
-      wrap.appendChild(box);
-      wrap.appendChild(el("div", "cap", capText));
-      return wrap;
-    }
-  } else {
-    const t = el("span", "tag", "素材位 / MEDIA SLOT"); box.appendChild(t);
-    box.appendChild(document.createTextNode(m ? m.hint : ""));
-  }
-  return box;
+  const m = MEDIA[key]; if (!m) return document.createDocumentFragment();
+  const box = el("div", "slot filled");
+  const media = m.type === "video"
+    ? Object.assign(document.createElement("video"), { src: m.src, autoplay: true, muted: true, loop: true, playsInline: true })
+    : Object.assign(document.createElement("img"), { src: m.src, alt: "" });
+  box.appendChild(media);
+  const wrap = document.createDocumentFragment();
+  box.style.marginBottom = "8px";
+  wrap.appendChild(box);
+  wrap.appendChild(el("div", "cap", m.cap[lang]));
+  return wrap;
+}
+
+function recordCard(items) {
+  const c = el("div", "card");
+  c.appendChild(el("div", "h", L().record));
+  const ul = el("ul");
+  items.forEach(([t, lv]) => {
+    const li = el("li", null, t + " ");
+    const b = el("span", "lv" + (lv === 3 ? " l3" : ""), LV[lang][lv]);
+    li.appendChild(b); ul.appendChild(li);
+  });
+  c.appendChild(ul);
+  return c;
+}
+
+/* 地圖：經緯度直接投影（70–125°E、20–50°N），只是示意 */
+function mapSvg() {
+  const X = lon => 20 + (lon - 70) / 55 * 560, Y = lat => 20 + (50 - lat) / 30 * 260;
+  const a = [X(79.9), Y(37.1)], b = [X(120.4), Y(36.1)], c = [X(116.4), Y(39.9)];
+  const mid = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 70];
+  const wrap = el("div", "map");
+  wrap.innerHTML = `<svg viewBox="0 0 600 300" role="img" aria-label="${L().mapA} → ${L().mapB}">
+    <rect x="0" y="0" width="600" height="300" fill="#121211"/>
+    ${[80, 90, 100, 110, 120].map(l => `<line x1="${X(l)}" y1="20" x2="${X(l)}" y2="280" stroke="#1f1e1c"/>`).join("")}
+    ${[25, 30, 35, 40, 45].map(l => `<line x1="20" y1="${Y(l)}" x2="580" y2="${Y(l)}" stroke="#1f1e1c"/>`).join("")}
+    <path class="route" d="M${a[0]},${a[1]} Q${mid[0]},${mid[1]} ${b[0]},${b[1]}"/>
+    <circle cx="${c[0]}" cy="${c[1]}" r="3" fill="#8d8a83"/>
+    <text x="${c[0] - 8}" y="${c[1] - 10}" fill="#8d8a83" font-size="13" text-anchor="end" font-family="system-ui">${L().mapC}</text>
+    <circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#e6e3dc"/>
+    <text x="${a[0]}" y="${a[1] + 24}" fill="#e6e3dc" font-size="15" text-anchor="middle" font-family="system-ui">${L().mapA}</text>
+    <circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#b23a2e"/>
+    <text x="${b[0]}" y="${b[1] + 24}" fill="#e6e3dc" font-size="15" text-anchor="middle" font-family="system-ui">${L().mapB}</text>
+    <text class="dist" x="300" y="268" fill="#cfc9be" font-size="15" text-anchor="middle" font-family="system-ui">${L().mapDist}</text>
+  </svg>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    wrap.querySelector(".route").classList.add("go"); wrap.querySelector(".dist").classList.add("go");
+  }));
+  return wrap;
 }
 
 function render() {
@@ -585,13 +915,13 @@ function render() {
   app.innerHTML = "";
   document.getElementById("lang").textContent = L().langBtn;
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
-  ({ title: renderTitle, age: renderAge, pre: renderPre, scene: renderScene, end: renderEnd, post: renderPost, done: renderDone })[screen]();
+  ({ title: renderTitle, age: renderAge, pre: renderPre, scene: renderScene, end: renderEnd, player: renderPlayer, post: renderPost, done: renderDone })[screen]();
 }
 
 function renderTitle() {
   app.appendChild(el("h1", null, L().title));
   app.appendChild(el("p", "sub", L().sub));
-  const ps = L().intro.map(t => { const p = el("p", "para", t); app.appendChild(p); return p; });
+  const ps = L().intro.map(t => { const p = para(t); app.appendChild(p); return p; });
   const b = el("button", "next", L().start);
   b.onclick = () => { Sound.init(); Sound.play("wind"); screen = "age"; render(); };
   app.appendChild(b);
@@ -651,65 +981,149 @@ function renderPre() {
   app.appendChild(f);
 }
 
+function nextScene() {
+  sceneIdx++;
+  if (sceneIdx >= SCENES.length) screen = "end";
+  render();
+}
+
 function renderScene() {
   const s = SCENES[sceneIdx]; const c = s[lang];
   Sound.play(s.sound);
-  app.appendChild(el("div", "scene-no", L().sceneLabel(sceneIdx + 1)));
-  app.appendChild(mediaSlot(s.media));
-  const ps = c.text.map(t => { const p = el("p", "para", t); app.appendChild(p); return p; });
-  const src = el("div", "src", c.src); app.appendChild(src);
+  app.appendChild(para(c.place, "place"));
+  if (s.kind === "map") app.appendChild(mapSvg()); else app.appendChild(mediaSlot(s.media));
+  const ps = c.text.map(t => { const p = para(t); app.appendChild(p); return p; });
+  const card = recordCard(c.card);
+  const nextBtn = el("button", "next", L().cont); nextBtn.style.visibility = "hidden";
+  nextBtn.onclick = nextScene;
+
+  if (s.kind === "map") {
+    app.appendChild(card); app.appendChild(nextBtn);
+    const t = reveal([...ps, card], 1100);
+    setTimeout(() => nextBtn.style.visibility = "visible", t + 600);
+    return;
+  }
+
   const box = el("div", "choices");
   const res = el("p", "result");
-  const already = state.choices[sceneIdx];
+  const showAfter = i => {
+    res.textContent = c.results[i];
+    setTimeout(() => res.classList.add("show"), 200);
+    setTimeout(() => card.classList.add("show"), 1300);
+    setTimeout(() => nextBtn.style.visibility = "visible", 2600);
+  };
   c.choices.forEach((t, i) => {
     const b = el("button", "opt", t);
     b.onclick = () => {
       state.choices[sceneIdx] = i;
       box.querySelectorAll("button").forEach(x => x.disabled = true);
       b.classList.add("picked");
-      res.textContent = c.results[i];
-      setTimeout(() => res.classList.add("show"), 200);
-      setTimeout(() => { nextBtn.style.visibility = "visible"; }, 1400);
+      showAfter(i);
     };
     box.appendChild(b);
   });
-  app.appendChild(box); app.appendChild(res);
-  const nextBtn = el("button", "next", L().cont); nextBtn.style.visibility = "hidden";
-  nextBtn.onclick = () => {
-    sceneIdx++;
-    if (sceneIdx >= SCENES.length) { screen = "end"; }
-    render();
-  };
-  app.appendChild(nextBtn);
-  const t = reveal([...ps, src], 900);
-  setTimeout(() => box.classList.add("show"), t);
+  app.appendChild(box); app.appendChild(res); app.appendChild(card); app.appendChild(nextBtn);
+  const already = state.choices[sceneIdx];
   if (already != null) { // 切換語言時保留已選
-    const b = box.querySelectorAll("button")[already];
+    ps.forEach(p => p.classList.add("show")); box.classList.add("show");
     box.querySelectorAll("button").forEach(x => x.disabled = true);
-    b.classList.add("picked"); res.textContent = c.results[already]; res.classList.add("show"); nextBtn.style.visibility = "visible";
+    box.querySelectorAll("button")[already].classList.add("picked");
+    res.textContent = c.results[already]; res.classList.add("show"); card.classList.add("show");
+    nextBtn.style.visibility = "visible";
+    return;
   }
+  const t = reveal(ps, 900);
+  setTimeout(() => box.classList.add("show"), t);
 }
 
 function renderEnd() {
   Sound.stop();
   document.body.classList.remove("flash"); void document.body.offsetWidth; document.body.classList.add("flash");
   Sound.hit();
-  const n = state.choices.filter(x => x != null).length;
-  const a = el("p", "para big", L().endA(n));
+  const n = choiceScenes().length;
   const big = el("div", "count para", String(n));
+  const a = el("p", "para big", L().endA(n));
   const b = el("p", "para big", L().endB);
   app.appendChild(big); app.appendChild(a); app.appendChild(b);
-  app.appendChild(mediaSlot("shoes"));
-  const ps = L().endC.map(t => { const p = el("p", "para", t); app.appendChild(p); return p; });
+  const ps = L().endC.map(t => { const p = para(t); app.appendChild(p); return p; });
   const src = el("div", "src", L().endSrc); app.appendChild(src);
+  app.appendChild(mediaSlot("shoes"));
+  const d = el("p", "para big", L().endD); app.appendChild(d);
   const nx = el("button", "next", L().cont); nx.style.visibility = "hidden";
-  nx.onclick = () => { screen = state.age === "18plus" ? "post" : "done"; render(); };
+  nx.onclick = () => { screen = "player"; render(); };
   app.appendChild(nx);
-  const t = reveal([big, a, b, ...ps, src], 1100);
+  const t = reveal([big, a, b, ...ps, src, d], 1100);
   setTimeout(() => nx.style.visibility = "visible", t);
 }
 
+function brandList() {
+  const wrap = el("div", "brands");
+  wrap.appendChild(el("p", "intro", L().brandIntro));
+  const inp = el("input", "search"); inp.type = "search"; inp.placeholder = L().search;
+  inp.setAttribute("aria-label", L().search);
+  wrap.appendChild(inp);
+  const list = el("div");
+  const draw = () => {
+    list.innerHTML = "";
+    const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const q = norm(inp.value.trim());
+    const hits = BRANDS.filter(x => !q || norm(x.n).includes(q));
+    if (!hits.length) { list.appendChild(el("div", "none", L().noHit)); return; }
+    hits.forEach(x => {
+      const row = el("div", "brand");
+      row.appendChild(el("div", "n", x.n));
+      row.appendChild(el("div", "f", x.f.map(k => FAC[k][lang]).join(lang === "zh" ? "；" : "; ") + (lang === "zh" ? `（p.${x.p.replace(/, /g, "、")}）` : ` (p.${x.p})`)));
+      if (x.r) row.appendChild(el("div", "r", L().resp + x.r[lang]));
+      list.appendChild(row);
+    });
+  };
+  inp.oninput = draw; draw();
+  wrap.appendChild(list);
+  wrap.appendChild(el("p", "para show", L().howTitle));
+  const ol = el("ol", "how"); L().how.forEach(t => ol.appendChild(el("li", null, t))); wrap.appendChild(ol);
+  return wrap;
+}
+
+function renderPlayer() {
+  const P = L().player;
+  app.appendChild(para(P.place, "place"));
+  const ps = P.text.map(t => { const p = para(t); app.appendChild(p); return p; });
+  const box = el("div", "choices");
+  const out = el("div");
+  const nx = el("button", "next", L().cont); nx.style.visibility = "hidden";
+  nx.onclick = () => { screen = state.age === "18plus" ? "post" : "done"; render(); };
+  const show = i => {
+    out.innerHTML = "";
+    if (i === 0) { out.appendChild(brandList()); nx.style.visibility = "visible"; }
+    else {
+      const r = el("p", "result", P.no); out.appendChild(r);
+      setTimeout(() => r.classList.add("show"), 200);
+      setTimeout(() => nx.style.visibility = "visible", 1800);
+    }
+  };
+  P.choices.forEach((t, i) => {
+    const b = el("button", "opt", t);
+    b.onclick = () => {
+      state.player = i;
+      box.querySelectorAll("button").forEach(x => x.disabled = true);
+      b.classList.add("picked"); show(i);
+    };
+    box.appendChild(b);
+  });
+  app.appendChild(box); app.appendChild(out); app.appendChild(nx);
+  if (state.player != null) {
+    ps.forEach(p => p.classList.add("show")); box.classList.add("show");
+    box.querySelectorAll("button").forEach(x => x.disabled = true);
+    box.querySelectorAll("button")[state.player].classList.add("picked");
+    show(state.player);
+    return;
+  }
+  const t = reveal(ps, 900);
+  setTimeout(() => box.classList.add("show"), t);
+}
+
 function renderPost() {
+  Sound.stop();
   app.appendChild(el("p", "para show big", L().postTitle));
   const f = el("form", "q");
   f.appendChild(scaleField("post1", L().q1, L().q1ends));
@@ -730,11 +1144,17 @@ function renderPost() {
   app.appendChild(f);
 }
 
+/* choices：7 個選擇關各一碼（1 或 2），最後一碼是玩家關（1＝查、2＝算了） */
+function choiceString() {
+  const s = SCENES.map((sc, i) => sc.kind === "map" ? null : (state.choices[i] == null ? "-" : state.choices[i] + 1)).filter(x => x !== null).join("");
+  return s + (state.player == null ? "-" : state.player + 1);
+}
+
 let sentMode = "";
 async function send() {
   const record = {
     age: state.age, pre1: state.pre1, pre2: state.pre2, post1: state.post1, post2: state.post2,
-    open: state.open, choices: state.choices.map(x => x == null ? "-" : x + 1).join(""), lang
+    open: state.open, choices: choiceString(), lang: lang + "-" + VERSION
   };
   if (!CONFIG.formAction) {
     try { const k = "hra_game_test"; const arr = JSON.parse(localStorage.getItem(k) || "[]"); arr.push({ ...record, t: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(arr)); } catch (e) {}
@@ -753,10 +1173,19 @@ function renderDone() {
   if (state.age !== "18plus") app.appendChild(el("p", "src show", L().noSend));
   else if (sentMode === "test") app.appendChild(el("p", "src show", L().testMode));
   app.appendChild(el("p", "para show", L().disclose));
+  const det = el("details"); det.appendChild(el("summary", null, L().cmpTitle));
+  CMP[lang].forEach(([story, rec, lv, pg]) => {
+    const row = el("div", "cmp");
+    row.appendChild(el("div", "s", story));
+    if (rec) row.appendChild(el("div", null, rec));
+    row.appendChild(el("div", "m", [lv, pg].filter(Boolean).join("｜")));
+    det.appendChild(row);
+  });
+  app.appendChild(det);
   app.appendChild(el("p", "para show", L().refsTitle));
   const ul = el("ul", "refs"); REFS.forEach(r => ul.appendChild(el("li", null, r))); app.appendChild(ul);
   const b = el("button", "next", L().again);
-  b.onclick = () => { Object.assign(state, { age: null, pre1: null, pre2: null, post1: null, post2: null, open: "", choices: [] }); sentMode = ""; screen = "title"; render(); };
+  b.onclick = () => { Object.assign(state, fresh()); sentMode = ""; screen = "title"; render(); };
   app.appendChild(b);
 }
 
