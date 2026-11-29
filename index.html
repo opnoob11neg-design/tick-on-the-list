@@ -102,7 +102,7 @@
   .refs li { margin-bottom: 6px; }
   .flash { animation: flash 1.2s ease; }
   @keyframes flash { 0% { background: #3a0f0b; } 100% { background: var(--bg); } }
-  .count { font-size: clamp(56px, 18vw, 120px); color: var(--accent); line-height: 1; margin: 12px 0 6px; font-family: system-ui, sans-serif; }
+  .pick { font-size: 17px; color: #cfc9be; margin: 0 0 10px; padding-left: 14px; border-left: 2px solid var(--line); }
   .brands { font-family: system-ui, sans-serif; margin-top: 24px; }
   .brands .intro { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0 0 14px; }
   .brand { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; line-height: 1.55; }
@@ -165,7 +165,7 @@ const MEDIA = {
     cap: { zh: "示意照片，不是那封信。照片：Jegan12345（CC BY-SA 4.0）", en: "Illustrative photo, not the actual letter. Photo: Jegan12345 (CC BY-SA 4.0)" } },
   box:     { src: "media/box_quanzhou_assembly.jpg", type: "img",
     cap: { zh: "福建泉州一間鞋廠的成型組裝區（示意，不是泰光）。照片：DOING SHOES（CC BY 4.0）", en: "Lasting and assembly hall of a footwear factory in Quanzhou, Fujian (illustrative; not Taekwang). Photo: DOING SHOES (CC BY 4.0)" } },
-  shoes:   { src: "media/shoes_white_sneakers.jpg", type: "img",
+  shoes:   { src: "media/shoes_white_sneakers_crop.jpg", type: "img", aspect: "690 / 290",
     cap: { zh: "照片：Nadine Shaabana（CC0）", en: "Photo: Nadine Shaabana (CC0)" } }
 };
 
@@ -225,7 +225,7 @@ const T = {
     record: "紀錄",
     mapDist: "直線約 3,600 公里",
     mapA: "和田", mapB: "青島", mapC: "北京",
-    endA: n => `你做了 ${n} 個選擇。`,
+    endA: "你剛剛的選擇：",
     endB: "沒有一個改變了故事。",
     endC: [
       "報告說，這些轉移計畫的條件「強烈顯示是強迫勞動」。表面上有選項，實際上沒有。",
@@ -293,7 +293,7 @@ const T = {
     record: "RECORD",
     mapDist: "About 3,600 km in a straight line",
     mapA: "Hotan", mapB: "Qingdao", mapC: "Beijing",
-    endA: n => `You made ${n} choices.`,
+    endA: "Your choices:",
     endB: "None of them changed the story.",
     endC: [
       "The report says the conditions of these transfers \"strongly suggest forced labour\". There were options on the surface, and none underneath.",
@@ -868,6 +868,7 @@ function reveal(nodes, step = 700) {
 function mediaSlot(key) {
   const m = MEDIA[key]; if (!m) return document.createDocumentFragment();
   const box = el("div", "slot filled");
+  if (m.aspect) box.style.aspectRatio = m.aspect;
   const media = m.type === "video"
     ? Object.assign(document.createElement("video"), { src: m.src, autoplay: true, muted: true, loop: true, playsInline: true })
     : Object.assign(document.createElement("img"), { src: m.src, alt: "" });
@@ -1048,11 +1049,16 @@ function renderEnd() {
   Sound.stop();
   document.body.classList.remove("flash"); void document.body.offsetWidth; document.body.classList.add("flash");
   Sound.hit();
-  const n = choiceScenes().length;
-  const big = el("div", "count para", String(n));
-  const a = el("p", "para big", L().endA(n));
+  const a = el("p", "para big", L().endA);
+  app.appendChild(a);
+  const picks = [];
+  SCENES.forEach((sc, i) => {
+    if (sc.kind === "map" || state.choices[i] == null) return;
+    const p = el("p", "para pick", sc[lang].choices[state.choices[i]]);
+    app.appendChild(p); picks.push(p);
+  });
   const b = el("p", "para big", L().endB);
-  app.appendChild(big); app.appendChild(a); app.appendChild(b);
+  app.appendChild(b);
   const ps = L().endC.map(t => { const p = para(t); app.appendChild(p); return p; });
   const src = el("div", "src", L().endSrc); app.appendChild(src);
   app.appendChild(mediaSlot("shoes"));
@@ -1060,7 +1066,7 @@ function renderEnd() {
   const nx = el("button", "next", L().cont); nx.style.visibility = "hidden";
   nx.onclick = () => { screen = "player"; render(); };
   app.appendChild(nx);
-  const t = reveal([big, a, b, ...ps, src, d], 1100);
+  const t = reveal([a, ...picks, b, ...ps, src, d], 700);
   setTimeout(() => nx.style.visibility = "visible", t);
 }
 
