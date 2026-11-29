@@ -173,6 +173,7 @@ const MEDIA = {
 const GLOSS = {
   zh: {
     "新疆": "新疆是中國最西邊的自治區，面積約台灣的 46 倍。維吾爾族是當地人口最多的民族，說突厥語系的維吾爾語，多數信仰伊斯蘭教。2017 年起，超過一百萬名維吾爾人和其他突厥裔穆斯林被關進「再教育營」。（ASPI p.4）",
+    "青島": "山東省東部的沿海城市。米赫莉工作的泰光鞋廠，在青島北邊的萊西市。（ASPI p.8）",
     "和田": "新疆南部的一個地區，在塔克拉瑪干沙漠南緣。中國政府稱這裡「落後」、「受宗教極端主義影響」。（ASPI p.8）",
     "富余劳动力": "官方文件對這些工人的稱呼，意思是「多出來的勞動力」。另一個常見的說法是「貧困勞動力」。（ASPI p.6）",
     "職業技能教育培訓中心": "官方給新疆拘留設施的名稱。ASPI 和多數研究者稱它為「再教育營」。（ASPI p.4、p.8）",
@@ -181,6 +182,7 @@ const GLOSS = {
   },
   en: {
     "xinjiang": "Xinjiang is China's westernmost region, about 46 times the size of Taiwan. Uyghurs are its largest ethnic group; they speak a Turkic language and are mostly Muslim. Since 2017, more than a million Uyghurs and other Turkic Muslims have been held in \"re-education camps\". (ASPI p.4)",
+    "qingdao": "A coastal city in Shandong province, eastern China. The Taekwang shoe factory where Mihray works is in Laixi, just north of Qingdao. (ASPI p.8)",
     "hotan": "A prefecture in southern Xinjiang, on the southern edge of the Taklamakan Desert. The Chinese government has described it as \"backward\" and \"disturbed by religious extremism\". (ASPI p.8)",
     "surplus labour": "The official term for these workers. Another is \"poverty-stricken labour\". (ASPI p.6)",
     "vocational skills education and training centre": "The official name for Xinjiang's detention facilities, which ASPI and most researchers call \"re-education camps\". (ASPI pp.4, 8)",
@@ -210,6 +212,7 @@ const T = {
     start: "開始",
     ageQ: "你的年齡",
     ageOpts: ["未滿 18 歲", "18 歲以上"],
+    ageNote: "未滿 18 歲可以玩，但不會留下任何紀錄。18 歲以上的回答（年齡、玩前玩後各兩題、開放題、每一關的選擇）會存進我們的試算表，不收姓名或聯絡方式，只用於這門課。",
     underage: "謝謝你。這個遊戲只收 18 歲以上的回答，你可以繼續玩，但結尾不會送出任何資料。",
     preTitle: "開始前，兩個問題",
     q1: "你覺得你手上的衣服、鞋子、手機，跟新疆強迫勞動有關的可能性多大？",
@@ -277,6 +280,7 @@ const T = {
     start: "Begin",
     ageQ: "Your age",
     ageOpts: ["Under 18", "18 or over"],
+    ageNote: "You can play if you are under 18, but nothing will be recorded. If you are 18 or over, your answers (age, the two questions before and after, the open question and your choice in each scene) are saved to our spreadsheet. We do not collect names or contact details, and the answers are used only for this course.",
     underage: "Thank you. We only collect answers from people 18 or over. You can still play, but nothing will be sent at the end.",
     preTitle: "Two questions before you start",
     q1: "How likely is it that the clothes, shoes or phone you own are connected to forced labour in Xinjiang?",
@@ -338,7 +342,7 @@ const SCENES = [
   {
     id: "village", sound: "wind", media: "village",
     zh: {
-      place: "新疆和田地區墨玉縣｜2017｜離山東青島直線約 3,600 公里",
+      place: "新疆和田地區墨玉縣｜2017｜離山東〔青島〕直線約 3,600 公里",
       text: [
         "你家在〔和田〕的綠洲邊上，院子裡有兩棵核桃樹。",
         "你二十歲。父親走得早，母親的腿不好，家裡的地只有你和她在顧。",
@@ -359,7 +363,7 @@ const SCENES = [
       ]
     },
     en: {
-      place: "Karakax County, Hotan, Xinjiang | 2017 | About 3,600 km from Qingdao, Shandong",
+      place: "Karakax County, Hotan, Xinjiang | 2017 | About 3,600 km from 〔Qingdao〕, Shandong",
       text: [
         "Your home is on the edge of an oasis in 〔Hotan〕. There are two walnut trees in the yard.",
         "You are twenty. Your father died young, your mother's legs are bad, and only the two of you work the land.",
@@ -949,6 +953,7 @@ function scaleField(name, q, ends) {
 
 function renderAge() {
   app.appendChild(el("p", "para show big", L().ageQ));
+  app.appendChild(el("p", "src show", L().ageNote));
   const box = el("div", "choices show");
   L().ageOpts.forEach((t, i) => {
     const b = el("button", "opt", t);
